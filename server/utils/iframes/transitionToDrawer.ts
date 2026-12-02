@@ -1,6 +1,7 @@
 import { VisitorInterface } from "@rtsdk/topia";
 import { Credentials } from "../../types/index.js";
 import { buildAppUrl } from "./buildAppUrl.js";
+import { compactError } from "../errorHandler.js";
 
 interface TransitionIframeInput {
   visitor: VisitorInterface;
@@ -44,7 +45,7 @@ export const transitionIframe = async ({
   try {
     await visitor.closeIframe(droppedAssetId);
   } catch (error) {
-    console.warn("transitionIframe: closeIframe failed (non-fatal)", error);
+    console.warn("transitionIframe: closeIframe failed (non-fatal)", compactError(error));
   }
   try {
     await visitor.openIframe({
@@ -54,7 +55,7 @@ export const transitionIframe = async ({
       title,
     });
   } catch (error) {
-    console.warn("transitionIframe: openIframe failed (non-fatal)", error);
+    console.warn("transitionIframe: openIframe failed (non-fatal)", compactError(error));
   }
 };
 

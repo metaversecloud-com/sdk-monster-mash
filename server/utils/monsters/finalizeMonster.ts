@@ -17,6 +17,7 @@ import { composeMonsterName } from "./composeMonsterName.js";
 import { dropMonsterAsset } from "./dropMonsterAsset.js";
 import { evictFinishedIfCapped } from "./evictFinishedIfCapped.js";
 import { standardizeError } from "../standardizeError.js";
+import { compactError } from "../errorHandler.js";
 
 interface FinalizeMonsterInput {
   credentials: Credentials;
@@ -115,8 +116,8 @@ export const finalizeMonster = async ({
         rawUserData = ((await target.fetchDataObject()) || {}) as VisitorDataObjectType;
       } catch (error) {
         console.warn(
-          `finalizeMonster: could not load peer ${slot.contributorProfileId} for ${monsterId}/${s} — using empty picks`,
-          error,
+          `finalizeMonster: could not load a peer for ${monsterId}/${s} — using empty picks`,
+          compactError(error),
         );
       }
       const scoped = (rawUserData[scopedKey] as MonsterMashVisitorData | undefined) ?? undefined;
@@ -244,7 +245,7 @@ export const finalizeMonster = async ({
         });
         monsterAssetId = droppedAsset.id as string;
       } catch (error) {
-        console.error(`finalizeMonster: dropMonsterAsset failed for ${monsterId}`, error);
+        console.error(`finalizeMonster: dropMonsterAsset failed for ${monsterId}`, compactError(error));
       }
     }
 
@@ -317,7 +318,7 @@ export const finalizeMonster = async ({
         } catch (error) {
           console.warn(
             `finalizeMonster: non-fatal failure deleting ${evictedAssetIds.length} evicted world asset(s)`,
-            error,
+            compactError(error),
           );
         }
       }
@@ -379,7 +380,7 @@ export const finalizeMonster = async ({
           appendCompletionBanner: completionBanner,
         });
       } catch (error) {
-        console.warn(`finalizeMonster: peer contributor patch failed for ${p.contributorProfileId}`, error);
+        console.warn(`finalizeMonster: peer contributor patch failed`, compactError(error));
       }
     }
 

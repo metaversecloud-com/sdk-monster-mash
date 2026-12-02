@@ -17,6 +17,7 @@ import { composeMonsterName } from "./composeMonsterName.js";
 import { deleteBrokenMonster } from "./deleteBrokenMonster.js";
 import { dropMonsterAsset } from "./dropMonsterAsset.js";
 import { invalidateKeyAssetCache } from "./keyAssetCache.js";
+import { compactError } from "../errorHandler.js";
 
 /**
  * Max retries before auto-delete. Counts the INITIAL finalize attempt in
@@ -153,7 +154,7 @@ export const retryStuckFinalize = async ({
           user,
         };
       } catch (error) {
-        console.warn(`retryStuckFinalize: fetch failed for ${monsterId}/${s}`, error);
+        console.warn(`retryStuckFinalize: fetch failed for ${monsterId}/${s}`, compactError(error));
         // Transient fetch failure — don't mark unrecoverable yet, let
         // the attempt count climb and retry next sweep.
         await bumpAttempt(credentials, keyAsset, monsterId, attempts, outOfRetries);
@@ -193,7 +194,7 @@ export const retryStuckFinalize = async ({
     try {
       imageUrl = await composeAndUploadMonster(monsterId, picksBySection, interactivePublicKey);
     } catch (error) {
-      console.warn(`retryStuckFinalize: compose/upload failed for ${monsterId}`, error);
+      console.warn(`retryStuckFinalize: compose/upload failed for ${monsterId}`, compactError(error));
       await bumpAttempt(credentials, keyAsset, monsterId, attempts, outOfRetries);
       return;
     }
@@ -240,7 +241,7 @@ export const retryStuckFinalize = async ({
       });
       monsterAssetId = droppedAsset.id as string;
     } catch (error) {
-      console.warn(`retryStuckFinalize: dropMonsterAsset failed for ${monsterId}`, error);
+      console.warn(`retryStuckFinalize: dropMonsterAsset failed for ${monsterId}`, compactError(error));
     }
 
     // 5. Write the complete roster entry. Dot-path replace of the whole
@@ -267,7 +268,7 @@ export const retryStuckFinalize = async ({
       );
       invalidateKeyAssetCache(urlSlug);
     } catch (error) {
-      console.warn(`retryStuckFinalize: keyAsset write failed for ${monsterId}`, error);
+      console.warn(`retryStuckFinalize: keyAsset write failed for ${monsterId}`, compactError(error));
       await bumpAttempt(credentials, keyAsset, monsterId, attempts, outOfRetries);
       return;
     }
@@ -313,14 +314,14 @@ export const retryStuckFinalize = async ({
           };
           await sd.user.updateDataObject({ [scopedKey]: nextScoped }, {});
         } catch (error) {
-          console.warn(`retryStuckFinalize: peer patch failed for ${monsterId}/${s}`, error);
+          console.warn(`retryStuckFinalize: peer patch failed for ${monsterId}/${s}`, compactError(error));
         }
       }),
     );
 
     console.log(`retryStuckFinalize: completed ${monsterId} as "${composedName}" after ${attempts + 1} attempt(s)`);
   } catch (error) {
-    console.warn(`retryStuckFinalize: unexpected failure for ${monsterId}`, error);
+    console.warn(`retryStuckFinalize: unexpected failure for ${monsterId}`, compactError(error));
   }
 };
 
@@ -359,7 +360,7 @@ const bumpAttempt = async (
     );
     invalidateKeyAssetCache(credentials.urlSlug);
   } catch (error) {
-    console.warn(`retryStuckFinalize: attempt-bump write failed for ${monsterId}`, error);
+    console.warn(`retryStuckFinalize: attempt-bump write failed for ${monsterId}`, compactError(error));
   }
 };
 

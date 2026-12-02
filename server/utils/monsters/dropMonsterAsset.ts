@@ -3,6 +3,7 @@ import { MonsterAssetDataObject } from "@shared/types/index.js";
 import { Credentials } from "../../types/index.js";
 import { Asset, DroppedAsset, World } from "../topiaInit.js";
 import { standardizeError } from "../standardizeError.js";
+import { compactError } from "../errorHandler.js";
 
 interface DropMonsterInput {
   credentials: Credentials;
@@ -80,7 +81,7 @@ export const dropMonsterAsset = async ({
     await droppedAsset
       .setDataObject(monsterAssetDataWithKey as unknown as Record<string, unknown>, {})
       .catch((error) => {
-        console.warn("dropMonsterAsset: could not persist monster dataObject", error);
+        console.warn("dropMonsterAsset: could not persist monster dataObject", compactError(error));
       });
 
     // Best-effort celebration particle.
@@ -88,9 +89,9 @@ export const dropMonsterAsset = async ({
       const world = World.create(urlSlug, { credentials });
       world
         .triggerParticle({ name: "whiteStar_burst", duration: 3, position })
-        .catch((error: unknown) => console.warn("dropMonsterAsset: particle failed", error));
+        .catch((error: unknown) => console.warn("dropMonsterAsset: particle failed", compactError(error)));
     } catch (error) {
-      console.warn("dropMonsterAsset: world.create failed", error);
+      console.warn("dropMonsterAsset: world.create failed", compactError(error));
     }
 
     return droppedAsset;

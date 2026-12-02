@@ -3,6 +3,7 @@ import { KeyAssetDataObject } from "@shared/types/index.js";
 import { Credentials } from "../../types/index.js";
 import { World } from "../topiaInit.js";
 import { invalidateKeyAssetCache } from "./keyAssetCache.js";
+import { compactError } from "../errorHandler.js";
 
 /**
  * Scrub a monster that is unrecoverable (heal couldn't recover its picks,
@@ -109,7 +110,7 @@ export const deleteBrokenMonster = async ({
       } catch (error) {
         // Already-deleted / 404 is fine; a lingering ghost asset in-world
         // is cosmetic and the admin tools can mop it up.
-        console.warn(`deleteBrokenMonster: non-fatal world-asset delete failed for ${monsterId}`, error);
+        console.warn(`deleteBrokenMonster: non-fatal world-asset delete failed for ${monsterId}`, compactError(error));
       }
     }
 
@@ -120,6 +121,6 @@ export const deleteBrokenMonster = async ({
       `deleteBrokenMonster: scrubbed ${monsterId} from roster + vote state${winnerContext} (triggered by profileId=${credentials.profileId})`,
     );
   } catch (error) {
-    console.warn(`deleteBrokenMonster: unexpected failure for ${monsterId}`, error);
+    console.warn(`deleteBrokenMonster: unexpected failure for ${monsterId}`, compactError(error));
   }
 };

@@ -3,6 +3,7 @@ import { CATEGORIES, LAYER_ORDER, PartDef } from "@shared/content/monsterMash.js
 import { Section } from "@shared/types/index.js";
 import { getContent } from "../content/getContent.js";
 import { partFilePath } from "../content/loadPartsFromDisk.js";
+import { compactError } from "../errorHandler.js";
 
 const NONE_ID = "NONE";
 
@@ -49,7 +50,7 @@ const composeLayers = async (
       // Missing / unreadable art shouldn't crash the entire compose —
       // skip and continue so an incomplete art delivery still ships a
       // usable image.
-      console.warn(`composeImage: could not read ${filePath}`, error);
+      console.warn(`composeImage: could not read ${filePath}`, compactError(error));
     }
   }
 
