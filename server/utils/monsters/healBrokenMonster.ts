@@ -13,6 +13,7 @@ import { User, World } from "../topiaInit.js";
 import { composeMonsterName } from "./composeMonsterName.js";
 import { deleteBrokenMonster } from "./deleteBrokenMonster.js";
 import { invalidateKeyAssetCache } from "./keyAssetCache.js";
+import { compactError } from "../errorHandler.js";
 
 /**
  * Per-process attempt-dedup. Prevents concurrent `/main-app` opens on the
@@ -134,7 +135,7 @@ export const healBrokenMonster = async ({ credentials, keyAsset, monsterId }: He
           if (!picks && draft?.picks) picks = draft.picks;
           if (!nameToken && draft?.nameToken) nameToken = draft.nameToken;
         } catch (error) {
-          console.warn(`healBrokenMonster: failed to read peer ${sec.contributorProfileId} for ${monsterId}/${s}`, error);
+          console.warn(`healBrokenMonster: failed to read a peer for ${monsterId}/${s}`, compactError(error));
         }
       }
 
@@ -165,7 +166,7 @@ export const healBrokenMonster = async ({ credentials, keyAsset, monsterId }: He
     try {
       newImageUrl = await composeAndUploadMonster(monsterId, picksBySection, interactivePublicKey);
     } catch (error) {
-      console.warn(`healBrokenMonster: compose/upload failed for ${monsterId}`, error);
+      console.warn(`healBrokenMonster: compose/upload failed for ${monsterId}`, compactError(error));
       return;
     }
 
@@ -184,7 +185,7 @@ export const healBrokenMonster = async ({ credentials, keyAsset, monsterId }: He
         },
       );
     } catch (error) {
-      console.warn(`healBrokenMonster: dropped-asset dataObject write failed for ${monsterId}`, error);
+      console.warn(`healBrokenMonster: dropped-asset dataObject write failed for ${monsterId}`, compactError(error));
       // Keep going — the roster-entry name write below is the user-visible fix.
     }
 
@@ -204,10 +205,10 @@ export const healBrokenMonster = async ({ credentials, keyAsset, monsterId }: He
       invalidateKeyAssetCache(urlSlug);
       console.log(`healBrokenMonster: healed ${monsterId} as "${composedName}"`);
     } catch (error) {
-      console.warn(`healBrokenMonster: roster write failed for ${monsterId}`, error);
+      console.warn(`healBrokenMonster: roster write failed for ${monsterId}`, compactError(error));
     }
   } catch (error) {
-    console.warn(`healBrokenMonster: unexpected failure for ${monsterId}`, error);
+    console.warn(`healBrokenMonster: unexpected failure for ${monsterId}`, compactError(error));
   }
 };
 
