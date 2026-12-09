@@ -24,6 +24,8 @@ locals {
   # side while apps migrate over.
   dev_irsa_role_name = "sdk-apps-dev-${trimsuffix(var.eks_dev.service_account, "-sa")}-irsa"
 
+  topia_prod_irsa_role_name = "sdk-apps-prod-${trimsuffix(var.eks_prod.service_account, "-sa")}-irsa"
+
   # Cross-account principals only. Inside the bucket's own account an identity
   # policy is sufficient, so topia-sdk-prod's task role is deliberately absent
   # here -- it is granted in iam.tf instead, and repeating it would just be a
@@ -40,6 +42,9 @@ locals {
   # OIDC issuer of the dev cluster, split the way an IRSA trust policy needs it.
   dev_oidc_host         = replace(data.aws_eks_cluster.dev.identity[0].oidc[0].issuer, "https://", "")
   dev_oidc_provider_arn = "arn:aws:iam::${var.accounts.dev}:oidc-provider/${local.dev_oidc_host}"
+
+  topia_prod_oidc_host         = replace(data.aws_eks_cluster.topia_prod.identity[0].oidc[0].issuer, "https://", "")
+  topia_prod_oidc_provider_arn = "arn:aws:iam::${var.accounts.topia_prod}:oidc-provider/${local.topia_prod_oidc_host}"
 
   tags = {
     App       = var.app_name

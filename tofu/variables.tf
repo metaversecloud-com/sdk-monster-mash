@@ -68,6 +68,34 @@ variable "eks_dev" {
   }
 }
 
+variable "eks_prod" {
+  description = <<-EOT
+    Topia prod EKS cluster and the ServiceAccount the app pod runs as there
+    (sdk-gitops apps/<repo>/envs/prod*). Same shape as eks_dev.
+  EOT
+  type = object({
+    cluster_name    = string
+    namespace       = string
+    service_account = string
+  })
+  default = {
+    cluster_name    = "topia-prod-sdk"
+    namespace       = "sdk-apps-prod"
+    service_account = "monstermash0-sa"
+  }
+}
+
+variable "topia_prod_ecs" {
+  description = <<-EOT
+    Keep the bucket grant on the Topia prod ECS task role. Set to false and apply
+    BEFORE the ECS service is removed from infra-terraform: the task role is
+    created without force_detach_policies, so deleting it fails while this
+    workspace still has a policy attached to it.
+  EOT
+  type        = bool
+  default     = true
+}
+
 variable "developer_role_arn" {
   description = "Human/CI role allowed to seed objects by hand, the same one every existing sdk-* bucket grants. Set to \"\" to drop the grant."
   type        = string

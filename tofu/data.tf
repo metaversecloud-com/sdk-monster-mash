@@ -6,6 +6,11 @@ data "aws_eks_cluster" "dev" {
   name     = var.eks_dev.cluster_name
 }
 
+# Same, for the Topia prod cluster (default provider = topia_prod account).
+data "aws_eks_cluster" "topia_prod" {
+  name = var.eks_prod.cluster_name
+}
+
 # Identity-side grant, attached to every principal that runs this app. Cross
 # account S3 needs BOTH this and a matching bucket-policy statement; in the
 # bucket's own account this alone is enough.
@@ -84,6 +89,30 @@ data "aws_iam_policy_document" "dev_irsa_assume" {
     condition {
       test     = "StringEquals"
       variable = "${local.dev_oidc_host}:aud"
+      values   = ["sts.amazonaws.com"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "topia_prod_irsa_assume" {
+  statement {
+    effect  = "Allow"
+    actions = ["sts:AssumeRoleWithWebIdentity"]
+
+    principals {
+      type        = "Federated"
+      identifiers = [local.topia_prod_oidc_provider_arn]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.topia_prod_oidc_host}:sub"
+      values   = ["system:serviceaccount:${var.eks_prod.namespace}:${var.eks_prod.service_account}"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "${local.topia_prod_oidc_host}:aud"
       values   = ["sts.amazonaws.com"]
     }
   }
