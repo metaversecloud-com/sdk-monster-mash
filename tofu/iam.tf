@@ -13,7 +13,32 @@ resource "aws_iam_policy" "topia_prod_task_bucket" {
 }
 
 resource "aws_iam_role_policy_attachment" "topia_prod_task_bucket" {
+  count = var.topia_prod_ecs ? 1 : 0
+
   role       = local.ecs_task_role_names.topia_prod
+  policy_arn = aws_iam_policy.topia_prod_task_bucket.arn
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.topia_prod_task_bucket
+  to   = aws_iam_role_policy_attachment.topia_prod_task_bucket[0]
+}
+
+# ── Topia prod: EKS IRSA ─────────────────────────────────────────────────────
+#
+# The app moves from ECS Fargate to topia-prod-sdk. The pod assumes this role
+# with the same bucket policy the task role had; the bucket lives in this
+# account, so no bucket-policy statement is needed. Annotate the prod
+# ServiceAccount with topia_prod_irsa_role_arn (see outputs.tf).
+
+resource "aws_iam_role" "topia_prod_irsa" {
+  name               = local.topia_prod_irsa_role_name
+  description        = "IRSA role for ${var.eks_prod.namespace}/${var.eks_prod.service_account} on ${var.eks_prod.cluster_name}"
+  assume_role_policy = data.aws_iam_policy_document.topia_prod_irsa_assume.json
+}
+
+resource "aws_iam_role_policy_attachment" "topia_prod_irsa_bucket" {
+  role       = aws_iam_role.topia_prod_irsa.name
   policy_arn = aws_iam_policy.topia_prod_task_bucket.arn
 }
 
