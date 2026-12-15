@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { UserInterface } from "@rtsdk/topia";
 import { KeyAssetDataObject, MonsterMashVisitorData, VisitorDataObjectType } from "@shared/types/index.js";
-import { errorHandler, getCredentials, getKeyAsset, getVisitor, invalidateKeyAssetCache, User, World } from "@utils/index.js";
+import { compactError, errorHandler, getCredentials, getKeyAsset, getVisitor, invalidateKeyAssetCache, User, World } from "@utils/index.js";
 
 /**
  * DELETE /api/monsters/:id
@@ -47,7 +47,7 @@ export const handleDeleteMonster = async (req: Request, res: Response) => {
       try {
         await visitor.closeIframe(assetId);
       } catch (error) {
-        console.warn("handleDeleteMonster: closeIframe failed (non-fatal)", error);
+        console.warn("handleDeleteMonster: closeIframe failed (non-fatal)", compactError(error));
       }
     }
 

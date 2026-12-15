@@ -1,6 +1,7 @@
 import { BadgeDef, parseBadgeDef, sortBadgeDefs } from "@shared/content/badges.js";
 import { Credentials } from "../../types/index.js";
 import { getCachedInventoryItems } from "../inventoryCache.js";
+import { compactError } from "../errorHandler.js";
 
 export interface BadgeCatalogEntry extends BadgeDef {
   /** Ecosystem inventory item id. */
@@ -48,7 +49,7 @@ export const getBadgeCatalog = async (
 
     return sortBadgeDefs(entries) as BadgeCatalogEntry[];
   } catch (error) {
-    console.warn("getBadgeCatalog: could not load badge catalog from ecosystem", error);
+    console.warn("getBadgeCatalog: could not load badge catalog from ecosystem", compactError(error));
     return [];
   }
 };

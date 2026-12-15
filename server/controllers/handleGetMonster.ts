@@ -6,6 +6,7 @@ import {
   SingleMonsterResponseData,
 } from "@shared/types/index.js";
 import {
+  compactError,
   contributorDisplayNamesFromEntry,
   errorHandler,
   getCredentials,
@@ -90,7 +91,7 @@ export const handleGetMonster = async (req: Request, res: Response) => {
           }
         }
       } catch (error) {
-        console.warn(`handleGetMonster: orphan-asset fallback failed for ${monsterId}`, error);
+        console.warn(`handleGetMonster: orphan-asset fallback failed for ${monsterId}`, compactError(error));
       }
       return res.status(404).json({ success: false, message: "Monster not found." });
     }

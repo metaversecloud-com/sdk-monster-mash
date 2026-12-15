@@ -3,6 +3,7 @@ import { MonsterMashVisitorData, Place, VisitorDataObjectType } from "@shared/ty
 import { Credentials } from "../../types/index.js";
 import { createEmptyVisitorData } from "../getVisitor.js";
 import { User } from "../topiaInit.js";
+import { compactError } from "../errorHandler.js";
 
 /**
  * Fan-out helpers for the two banner-queue types:
@@ -106,7 +107,7 @@ export const enqueueWinBannersByProfile = async (
           analytics,
         );
       } catch (error) {
-        console.warn(`enqueueWinBannersByProfile: could not enqueue for ${profileId}`, error);
+        console.warn(`enqueueWinBannersByProfile: could not enqueue for a contributor`, compactError(error));
       }
     }),
   );
@@ -131,7 +132,7 @@ export const enqueueCompletionBannersForProfiles = async (
           pendingCompletionBanners: [...(scoped.pendingCompletionBanners ?? []), entry],
         }));
       } catch (error) {
-        console.warn(`enqueueCompletionBannersForProfiles: could not enqueue for ${profileId}`, error);
+        console.warn(`enqueueCompletionBannersForProfiles: could not enqueue for a contributor`, compactError(error));
       }
     }),
   );

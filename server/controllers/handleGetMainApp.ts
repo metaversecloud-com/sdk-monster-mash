@@ -10,6 +10,7 @@ import {
   VisitorDataObjectType,
 } from "@shared/types/index.js";
 import {
+  compactError,
   advanceWeeklyCycle,
   buildClientPayload,
   computeLeaderboardForWinners,
@@ -185,7 +186,7 @@ export const handleGetMainApp = async (req: Request, res: Response) => {
     const brokenMonsterId = findBrokenMonsterId(monsters);
     if (brokenMonsterId) {
       healBrokenMonster({ credentials, keyAsset, monsterId: brokenMonsterId }).catch((error) =>
-        console.warn(`handleGetMainApp: heal fire-and-forget crashed for ${brokenMonsterId}`, error),
+        console.warn(`handleGetMainApp: heal fire-and-forget crashed for ${brokenMonsterId}`, compactError(error)),
       );
     } else {
       // Stuck-finalize retry — when the third-section submit's
@@ -205,7 +206,7 @@ export const handleGetMainApp = async (req: Request, res: Response) => {
           clickableLinkBase: getBaseUrl(req.hostname),
           callerVisitor: null,
         }).catch((error) =>
-          console.warn(`handleGetMainApp: retry fire-and-forget crashed for ${stuckFinalizeId}`, error),
+          console.warn(`handleGetMainApp: retry fire-and-forget crashed for ${stuckFinalizeId}`, compactError(error)),
         );
       }
     }
@@ -525,7 +526,7 @@ const enrichDraftsWithPeerPicks = async ({
           setCachedPeerDrafts(peerProfileId, scopedKey, peerDrafts);
           return [peerProfileId, peerDrafts] as const;
         } catch (error) {
-          console.warn(`enrichDraftsWithPeerPicks: could not fetch peer ${peerProfileId}`, error);
+          console.warn(`enrichDraftsWithPeerPicks: could not fetch a peer`, compactError(error));
           // Don't cache a soft-failure — next request can retry.
           return [peerProfileId, null] as const;
         }

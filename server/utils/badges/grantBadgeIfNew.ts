@@ -1,6 +1,7 @@
 import { UserInterface, VisitorInterface } from "@rtsdk/topia";
 import { Credentials } from "../../types/index.js";
 import { getBadgeCatalog } from "./getBadgeCatalog.js";
+import { compactError } from "../errorHandler.js";
 
 export interface GrantBadgeIfNewInput {
   target: VisitorInterface | UserInterface;
@@ -52,7 +53,7 @@ export const grantBadgeIfNew = async ({
     }
     return { granted: true };
   } catch (error) {
-    console.warn(`grantBadgeIfNew: unexpected error granting "${badgeName}"`, error);
+    console.warn(`grantBadgeIfNew: unexpected error granting "${badgeName}"`, compactError(error));
     return { granted: false, skippedReason: "unexpected-error" };
   }
 };
