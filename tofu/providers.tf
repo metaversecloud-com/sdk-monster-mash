@@ -65,8 +65,11 @@ provider "aws" {
 }
 
 provider "aws" {
-  alias  = "sspace_prod"
-  region = var.region
+  alias = "sspace_prod"
+  # SchoolSpace's SDK account runs in us-west-1 (cluster sspace-prod-sdk), not
+  # var.region. IAM is global, so only the regional lookups (the EKS cluster
+  # for the IRSA trust) care.
+  region = "us-west-1"
 
   assume_role_with_web_identity {
     role_arn     = local.terrakube_role_arns.sspace_prod
