@@ -10,44 +10,9 @@
 #
 # Topia Prod is done: its ECS service moved to EKS (batch 3, Dec 2026) and the
 # pod uses the prod-account IRSA role, so its task-role grant is gone. That also
-# lets infra-terraform delete the task role (no DeleteConflict).
-
-locals {
-  legacy_ecs_task_roles = {
-    stride_prod = "stride-prod-mmash0-task"
-    sspace_prod = "sspace-prod-mmash0-task"
-  }
-}
-
-resource "aws_iam_policy" "stride_prod_task_bucket" {
-  provider = aws.stride_prod
-
-  name        = "sdk-monster-mash-task-bucket"
-  description = "Read/write access to sdk-monster-mash for the mmash0 ECS task"
-  policy      = data.aws_iam_policy_document.bucket_rw["monstermash0"].json
-}
-
-resource "aws_iam_role_policy_attachment" "stride_prod_task_bucket" {
-  provider = aws.stride_prod
-
-  role       = local.legacy_ecs_task_roles.stride_prod
-  policy_arn = aws_iam_policy.stride_prod_task_bucket.arn
-}
-
-resource "aws_iam_policy" "sspace_prod_task_bucket" {
-  provider = aws.sspace_prod
-
-  name        = "sdk-monster-mash-task-bucket"
-  description = "Read/write access to sdk-monster-mash for the mmash0 ECS task"
-  policy      = data.aws_iam_policy_document.bucket_rw["monstermash0"].json
-}
-
-resource "aws_iam_role_policy_attachment" "sspace_prod_task_bucket" {
-  provider = aws.sspace_prod
-
-  role       = local.legacy_ecs_task_roles.sspace_prod
-  policy_arn = aws_iam_policy.sspace_prod_task_bucket.arn
-}
+# lets infra-terraform delete the task role (no DeleteConflict). Stride and
+# SchoolSpace followed with their batch 3 (Dec 22 2026): their task-role grants
+# are removed too, so only the dev IRSA role is left here.
 
 data "aws_iam_policy_document" "legacy_dev_irsa_assume" {
   statement {
