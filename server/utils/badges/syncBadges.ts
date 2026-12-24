@@ -5,6 +5,7 @@ import { invalidateVisitorInventory } from "../visitorInventoryCache.js";
 import { buildBadgeCounters } from "./buildBadgeCounters.js";
 import { evaluateBadges } from "./evaluateBadges.js";
 import { getBadgeCatalog } from "./getBadgeCatalog.js";
+import { compactError } from "../errorHandler.js";
 
 export interface SyncBadgesInput {
   credentials: Credentials;
@@ -51,7 +52,7 @@ export const syncBadges = async ({
         granted.push(badge);
         ownedBadgeNames.add(badge.name);
       } catch (error) {
-        console.warn(`syncBadges: failed to grant "${badge.name}"`, error);
+        console.warn(`syncBadges: failed to grant "${badge.name}"`, compactError(error));
       }
     }
 
@@ -71,7 +72,7 @@ export const syncBadges = async ({
           title: `You unlocked the ${badge.displayName || badge.name} badge!`,
           text: badge.description || "",
         })
-        .catch((error) => console.warn(`syncBadges: badge toast failed for "${badge.name}"`, error));
+        .catch((error) => console.warn(`syncBadges: badge toast failed for "${badge.name}"`, compactError(error)));
     }
 
     const grantedNames = granted.map((b) => b.name);
@@ -94,12 +95,12 @@ export const syncBadges = async ({
           },
         );
       } catch (error) {
-        console.warn("syncBadges: badge_earned analytic write failed", error);
+        console.warn("syncBadges: badge_earned analytic write failed", compactError(error));
       }
     }
     return grantedNames;
   } catch (error) {
-    console.warn("syncBadges: unexpected error", error);
+    console.warn("syncBadges: unexpected error", compactError(error));
     return [];
   }
 };
